@@ -1,5 +1,5 @@
-const CACHE = 'teps-mobile-v4';
-const ASSETS = ['./', './index.html', './app.js'];
+const CACHE = 'teps-mobile-v5';
+const ASSETS = ['./', './index.html', './app.js', './ai.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
