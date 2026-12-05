@@ -191,7 +191,6 @@
 
 
     const history = [];
-    let currentQuiz = null;
     const panel = add('section','');
     const status = add('p','',panel);
     const question = add('p','',panel);
@@ -214,8 +213,7 @@
     function storeV5(entry){
       const k='teps288-v1';
       const raw=localStorage.getItem(k);
-      if(!raw)throw Error('기존 학습기록을 먼저 초기화하세요.');
-      const record=JSON.parse(raw);
+      const record=typeof s!=='undefined'?s:JSON.parse(raw||'{}');
       if(!Array.isArray(record.aiV5))record.aiV5=[];
       record.aiV5.push(entry);
       localStorage.setItem(k,JSON.stringify(record));
@@ -226,12 +224,13 @@
     generate.onclick=async()=>{
       if(busy)return;
       if(!mode.value.startsWith('TEPS')){status.textContent='TEPS 영역을 선택하세요.';return;}
+      const category=mode.value;
       busy=true;generate.disabled=true;status.textContent='문제 생성 중';choices.replaceChildren();question.textContent='';feedback.textContent='';
       try{
-        const raw=await requestV5('NEW TEPS 288 목표 초급 학습자용 '+mode.value+' 새 연습문제 1개. 공식 기출 아님. JSON만 반환: {"question":"질문","audio":"청해 대본 또는 빈 문자열","options":["A","B","C","D"],"answer":0,"explanation":"한국어 해설"}. answer는 0~3 정수. 이전 문제와 다른 내용: '+JSON.stringify(history.slice(-5)));
+        const raw=await requestV5('NEW TEPS 288 목표 초급 학습자용 '+category+' 새 연습문제 1개. 공식 기출 아님. JSON만 반환: {"question":"질문","audio":"청해 대본 또는 빈 문자열","options":["A","B","C","D"],"answer":0,"explanation":"한국어 해설"}. answer는 0~3 정수. 이전 문제와 다른 내용: '+JSON.stringify(history.slice(-5)));
         const q=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));
-        if(typeof q.question!=='string'||!Array.isArray(q.options)||q.options.length!==4||!q.options.every(x=>typeof x==='string')||!Number.isInteger(q.answer)||q.answer<0||q.answer>3||typeof q.explanation!=='string'||(mode.value==='TEPS 청해'&&(!q.audio||typeof q.audio!=='string')))throw Error('문제 형식 오류. 다시 생성하세요.');
-        currentQuiz=q;history.push(q.question);const category=mode.value;
+        if(typeof q.question!=='string'||!Array.isArray(q.options)||q.options.length!==4||!q.options.every(x=>typeof x==='string')||!Number.isInteger(q.answer)||q.answer<0||q.answer>3||typeof q.explanation!=='string'||(category==='TEPS 청해'&&(!q.audio||typeof q.audio!=='string')))throw Error('문제 형식 오류. 다시 생성하세요.');
+        history.push(q.question);
         question.textContent=q.question;status.textContent='AI 생성 연습문제 · 정답 검증 필요';
         if(category==='TEPS 청해'){const b=add('button','대본 듣기',choices);b.onclick=()=>speak(q.audio);}
         q.options.forEach((option,i)=>{const b=add('button',option,choices);b.onclick=()=>{
