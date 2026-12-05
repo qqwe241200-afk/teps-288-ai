@@ -259,6 +259,23 @@
       }catch(e){status.textContent=e.message;}finally{busy=false;coach.disabled=false;}
     };
 
+
+    let deadline=0;
+    const clock=add('p','회화 연습 타이머: 30:00',panel);
+    const timer=add('button','30분 회화 시작',panel);
+    let ticker=null;
+    timer.onclick=()=>{
+      if(ticker){clearInterval(ticker);ticker=null;deadline=0;timer.textContent='30분 회화 시작';clock.textContent='회화 연습 종료';return;}
+      deadline=Date.now()+30*60*1000;timer.textContent='회화 종료';
+      const tick=()=>{
+        if(!clock.isConnected){clearInterval(ticker);ticker=null;return;}
+        const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+        clock.textContent='회화 남은 시간: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+        if(!left){clearInterval(ticker);ticker=null;timer.textContent='30분 회화 시작';clock.textContent='30분 연습 완료';}
+      };
+      ticker=setInterval(tick,1000);tick();
+    };
+
     add('p', '하루 AI 요청 제한 목표: 50회 (서버 제한은 별도 확인 필요)');
     add('small', '실제 근로자의 개인정보는 입력하지 마세요.');
   }
