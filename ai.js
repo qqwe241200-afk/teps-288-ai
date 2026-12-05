@@ -2,7 +2,7 @@
   'use strict';
 
   const URL = 'https://udaxslciogkrdypcuzlt.supabase.co';
-  const KEY = 'YOUR_PUBLISHABLE_KEY';
+  const KEY = 'sb_publishable_EQaZU9oI9_9NI45fhFSKUQ_qnm61Kzm';
 
   const client = window.supabase.createClient(URL, KEY);
   const view = document.querySelector('#view');
