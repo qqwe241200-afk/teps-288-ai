@@ -191,6 +191,7 @@
 
 
     const history = [];
+    const conversation = [];
     const panel = add('section','');
     const status = add('p','',panel);
     const question = add('p','',panel);
@@ -254,12 +255,18 @@
       if(busy||!input.value.trim())return;
       busy=true;coach.disabled=true;status.textContent='평가 중';
       const answer=input.value.trim();
-      try{const reply=await requestV5('영어 학습자의 답변을 평가하세요. 분야: '+mode.value+'\n답변: '+answer+'\n문법, 어휘, 전달력, 자연스러움, 수정 문장, 다음 영어 질문을 제공하세요. CEFR B1 도달 여부는 이 답변에 한정한 잠정 평가이며 발음과 전체 수준은 평가 불가라고 명시하세요.');
-      output.textContent=reply;storeV5({type:'coach',category:mode.value,answer,reply,at:new Date().toISOString()});status.textContent='평가 및 기기 저장 완료';
+      try{const reply=await requestV5('이전 대화: '+JSON.stringify(conversation.slice(-6))+'\n영어 학습자의 답변을 평가하세요. 분야: '+mode.value+'\n답변: '+answer+'\n문법, 어휘, 전달력, 자연스러움, 수정 문장, 다음 영어 질문을 제공하세요. CEFR B1 도달 여부는 이 답변에 한정한 잠정 평가이며 발음과 전체 수준은 평가 불가라고 명시하세요.');
+      conversation.push({answer,reply});output.textContent=reply;storeV5({type:'coach',category:mode.value,answer,reply,at:new Date().toISOString()});status.textContent='평가 및 기기 저장 완료';
       }catch(e){status.textContent=e.message;}finally{busy=false;coach.disabled=false;}
     };
 
 
+    const paper=add('button','간호학 논문 문장 학습',panel);
+    paper.onclick=async()=>{
+      if(busy||!input.value.trim())return;
+      busy=true;paper.disabled=true;status.textContent='논문 문장 분석 중';
+      try{const answer=input.value.trim();const reply=await requestV5('다음 간호학 영어 문장을 한국어로 설명하세요. 번역, 문장 구조, 핵심 어휘, 학술 표현, 이해 확인 문제를 제공하세요. 제공되지 않은 연구 결과나 인용은 만들지 마세요. '+answer);output.textContent=reply;storeV5({type:'paper',answer,reply,at:new Date().toISOString()});status.textContent='기기 저장 완료';}catch(e){status.textContent=e.message;}finally{busy=false;paper.disabled=false;}
+    };
     let deadline=0;
     const clock=add('p','회화 연습 타이머: 30:00',panel);
     const timer=add('button','30분 회화 시작',panel);
